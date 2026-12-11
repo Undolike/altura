@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://undolike.github.io/altura/sitemap.xml
+Sitemap: https://altura.wasmer.app/sitemap.xml
