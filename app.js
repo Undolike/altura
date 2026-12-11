@@ -4,6 +4,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const viewing = () => document.body.classList.contains('viewing');
+  /* páginas reales por curso (solo en la versión publicada): /cursos/<slug>/ */
+  const RT = document.documentElement.dataset;
+  const PAGES = RT.pages === '1', ROOT = RT.root || '', PAGE = RT.course || '';
+  const courseHref = slug => PAGES ? `${ROOT}cursos/${encodeURIComponent(slug)}/` : `#c-${slug}`;
   /* math: LaTeX rendered with KaTeX, original Unicode text kept as fallback */
   const mathHTML = (tex, fallback, cls = '') => tex ? `<span class="kx ${cls}" data-tex="${esc(tex)}">${fallback}</span>` : `<span class="${cls}">${fallback}</span>`;
   const renderMath = root => {
@@ -258,7 +262,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('#catCount').textContent = `${COURSES.length} cursos, ${nLessons} lecciones. Sin registro: elige una rama y empieza.`;
     $('#grid').innerHTML = list.length ? list.map(c => {
       const p = pct(c), i = COURSES.indexOf(c);
-      return `<a class="course reveal in" href="#c-${esc(c.slug)}" style="--c:${esc(c.color)}" data-slug="${esc(c.slug)}">
+      return `<a class="course reveal in" href="${esc(courseHref(c.slug))}" style="--c:${esc(c.color)}" data-slug="${esc(c.slug)}">
         <div class="art">${(window.COURSE_ART && COURSE_ART(c.slug)) || miniPlot(i)}<span class="cat glass-dark">${esc(c.category)}</span><span class="big">${esc(c.code || '')}</span>${mathHTML(c.formulaTex, esc(c.formula || ''), 'fx')}</div>
         <div class="body"><h3>${esc(c.title)}</h3><p>${esc(c.summary)}</p>
           <div class="meta"><span>${c.lessons.length} lecciones</span><span>${mins(c)} min</span>${c.level ? `<span>${esc(c.level)}</span>` : ''}</div>
@@ -307,7 +311,7 @@ document.addEventListener('DOMContentLoaded', () => {
       case 'links': return `<div class="links-list">${b.items.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener"><span class="li">${l.kind === 'video' ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>' : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>'}</span><span><b>${l.title}</b>${l.sub ? `<small>${l.sub}</small>` : ''}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a>`).join('')}</div>`;
       case 'videos': return `<div class="vids">${b.items.map(v => `<a class="vid" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}" target="_blank" rel="noopener" data-vid="${esc(v.id)}"><span class="thumb">${(window.COURSE_ART && COURSE_ART(curSlug)) || ''}<img src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg" alt="" loading="lazy">${v.lang ? `<span class="lang">${v.lang}</span>` : ''}<span class="play"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><span class="yt">▶ Ver aquí</span></span><span class="meta"><b>${v.title}</b><small>${v.channel}</small></span></a>`).join('')}</div>`;
       case 'topics': return `<div class="topics">${b.items.map(x => `<details class="topic"><summary><span>${x.t}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></summary><div class="tb">${x.simple ? `<div class="tsimple"><span class="ic">💡</span><div><b>Explicación sencilla</b>${x.simple}</div></div><div class="tfull">Explicación completa</div>` : ''}<p>${x.def}</p>${x.ex ? `<div class="tex"><b>Ejemplo</b>${x.ex}</div>` : ''}${x.f ? `<div class="formula">${mathHTML(x.ftex, x.f)}</div>` : ''}${x.src && x.src.length ? `<div class="tsrc">Fuentes: ${x.src.map(s2 => `<a href="${esc(s2.url)}" target="_blank" rel="noopener">${s2.title}</a>`).join(' · ')}</div>` : ''}</div></details>`).join('')}</div>`;
-      case 'courses': return `<div class="clinks">${b.items.map(x => bySlug[x.slug] ? `<a href="#c-${esc(x.slug)}" style="--c:${esc(bySlug[x.slug].color)}"><i></i>${x.title}</a>` : '').join('')}</div>`;
+      case 'courses': return `<div class="clinks">${b.items.map(x => bySlug[x.slug] ? `<a href="${esc(courseHref(x.slug))}" style="--c:${esc(bySlug[x.slug].color)}"><i></i>${x.title}</a>` : '').join('')}</div>`;
       default: return '';
     }
   };
@@ -348,11 +352,11 @@ document.addEventListener('DOMContentLoaded', () => {
         </article>
       </div>`;
     const go = j => { location.hash = `c-${c.slug}-${j + 1}`; };
-    $('#back').onclick = () => { location.hash = 'cursos'; };
+    $('#back').onclick = () => { if (PAGE) location.href = ROOT + '#cursos'; else location.hash = 'cursos'; };
     viewer.querySelectorAll('.toc button').forEach(b => b.onclick = () => go(+b.dataset.j));
     viewer.querySelectorAll('.fcard').forEach(f => f.onclick = () => f.classList.toggle('flip'));
     if (finished) {
-      $('#toCat').onclick = () => { location.hash = 'cursos'; };
+      $('#toCat').onclick = () => { if (PAGE) location.href = ROOT + '#cursos'; else location.hash = 'cursos'; };
       $('#restart').onclick = () => go(0);
     } else {
       $('#prev').onclick = () => go(i - 1);
@@ -416,6 +420,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return openCourse(slug, tail === 'fin' ? 'fin' : tail ? parseInt(tail, 10) - 1 : undefined);
       }
     }
+    if (PAGE) return openCourse(PAGE);
     const was = viewing();
     closeCourse(); navInk();
     if (was && h) { const t = document.getElementById(h); if (t) t.scrollIntoView({ behavior: 'instant' }); }
