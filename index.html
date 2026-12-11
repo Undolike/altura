@@ -25,7 +25,7 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 html,body{margin:0;padding:0;background:#000;max-width:100%;overflow-x:clip}
-body{font-family:'Barlow',sans-serif;color:#fff;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{font-family:'Barlow',sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 button{font-family:inherit}
 .wrap{max-width:80rem;margin:0 auto}
@@ -52,8 +52,8 @@ a.course{text-decoration:none}
   -webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 45%,#000 30%,transparent 100%);mask-image:radial-gradient(ellipse 80% 70% at 50% 45%,#000 30%,transparent 100%)}
 @keyframes dcWord{0%{filter:blur(10px);opacity:0;transform:translateY(50px)}50%{filter:blur(5px);opacity:.5;transform:translateY(-5px)}100%{filter:blur(0);opacity:1;transform:translateY(0)}}
 @keyframes blurUp{from{filter:blur(10px);opacity:0;transform:translateY(20px)}to{filter:blur(0);opacity:1;transform:translateY(0)}}
-.reveal{opacity:0;transform:translateY(24px);filter:blur(6px);transition:opacity .8s ease,transform .8s cubic-bezier(.22,1,.36,1),filter .8s ease}
-.reveal.in{opacity:1;transform:none;filter:none}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,1,.36,1)}
+.reveal.in{opacity:1;transform:none}
 
 /* NAV */
 nav.top{position:fixed;top:16px;left:0;right:0;z-index:50;display:grid;grid-template-columns:auto 1fr auto;column-gap:24px;align-items:center;padding:0 clamp(16px,4vw,64px);pointer-events:none}
@@ -114,7 +114,8 @@ h1.headline>span:last-child{margin-right:0}
 /* MEADOW */
 /* stage: meadow + catalog share one layer of hand-drawn equations */
 .stage{position:relative;background:#050d18;overflow-x:clip}
-.stage>.layers{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.stage>.layers{position:absolute;inset:0;overflow:clip;z-index:0;pointer-events:none}
+.stage .sticky{position:sticky;top:0;height:100vh;overflow:hidden;contain:layout paint}
 #como{position:relative;min-height:100vh;background:transparent;overflow-x:clip}
 #como .bg{z-index:1;background-image:url('assets/meadow.webp');will-change:opacity;
   -webkit-mask-image:linear-gradient(180deg,#000 0,#000 78%,rgba(0,0,0,.6) 90%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 78%,rgba(0,0,0,.6) 90%,transparent 100%)}
@@ -146,19 +147,18 @@ h1.headline>span:last-child{margin-right:0}
 #catbg{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.45}
 /* hand-drawn formulas, placed at random on every visit */
 .stage .doodle{position:absolute;top:-8%;bottom:-8%;left:-45%;right:-45%;z-index:0;pointer-events:none;
-  background-image:url('assets/math-doodles.webp');background-repeat:repeat;background-size:var(--s,420px) auto;background-position:var(--x,0) var(--y,0);
-  mix-blend-mode:screen;transform:rotate(var(--r,0deg)) scaleX(var(--fx,1));animation:doodleDrift 120s linear infinite alternate}
-.stage .doodle.back{opacity:var(--o,.22);filter:blur(1px)}
+  background-image:url('assets/math-doodles-a.webp');background-repeat:repeat;background-size:var(--s,420px) auto;background-position:var(--x,0) var(--y,0);
+  transform:rotate(var(--r,0deg)) scaleX(var(--fx,1))}
+.stage .doodle.back{opacity:var(--o,.2)}
 .stage .doodle.front{opacity:var(--o,.62);
   -webkit-mask-image:linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.4)),radial-gradient(34rem 26rem at var(--m1x,20%) var(--m1y,15%),#000 0,transparent 70%),radial-gradient(38rem 28rem at var(--m2x,80%) var(--m2y,50%),#000 0,transparent 70%),radial-gradient(34rem 26rem at var(--m3x,30%) var(--m3y,85%),#000 0,transparent 70%);
   mask-image:linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.4)),radial-gradient(34rem 26rem at var(--m1x,20%) var(--m1y,15%),#000 0,transparent 70%),radial-gradient(38rem 28rem at var(--m2x,80%) var(--m2y,50%),#000 0,transparent 70%),radial-gradient(34rem 26rem at var(--m3x,30%) var(--m3y,85%),#000 0,transparent 70%)}
-@keyframes doodleDrift{from{translate:0 0}to{translate:-60px 40px}}
 #cursos .wm{position:absolute;z-index:1;pointer-events:none;font:italic 400 clamp(2.5rem,6vw,5.5rem)/1 'Instrument Serif',serif;color:rgba(200,225,255,.07);white-space:nowrap;user-select:none}
 
-#cursos .search{background:rgba(5,13,24,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-color:rgba(160,205,255,.2)}
-#cursos .chip{background:rgba(5,13,24,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-color:rgba(160,205,255,.2)}
+#cursos .search{background:rgba(5,13,24,.75);border-color:rgba(160,205,255,.2)}
+#cursos .chip{background:rgba(5,13,24,.7);border-color:rgba(160,205,255,.2)}
 #cursos .chip.on{background:#fff}
-#cursos .course{background:rgba(8,16,28,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-color:rgba(160,205,255,.14);box-shadow:0 20px 40px rgba(0,0,0,.25)}
+#cursos .course{background:rgba(8,16,28,.88);border-color:rgba(160,205,255,.14);box-shadow:0 20px 40px rgba(0,0,0,.25)}
 #cursos .course:hover{border-color:rgba(160,205,255,.35);box-shadow:0 24px 50px rgba(0,0,0,.35),0 0 0 1px var(--c)}
 #cursos .course p{color:#9fb0c4}
 #cursos .sec-head p{color:#9fb0c4}
@@ -184,7 +184,7 @@ h1.headline>span:last-child{margin-right:0}
   background-size:60px 60px,60px 60px,12px 12px,12px 12px,100% 100%}
 .course .art svg{position:absolute;inset:0;width:100%;height:100%;opacity:.55;transition:transform .6s cubic-bezier(.22,1,.36,1)}
 .course:hover .art svg{transform:translateX(-18px)}
-.course .art svg.course-art{inset:auto;left:0;right:0;top:30px;width:100%;height:110px;opacity:.95;color:#fff;filter:drop-shadow(0 2px 8px rgba(0,0,0,.25));transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.course .art svg.course-art{inset:auto;left:0;right:0;top:30px;width:100%;height:110px;opacity:.95;color:#fff;transition:transform .5s cubic-bezier(.22,1,.36,1)}
 .course:hover .art svg.course-art{transform:scale(1.06)}
 .course-art .spin{transform-box:fill-box;transform-origin:center;animation:artSpin 24s linear infinite;animation-play-state:paused}
 .course-art .flow{stroke-dasharray:6 6;animation:artFlow 1.6s linear infinite;animation-play-state:paused}
@@ -196,7 +196,7 @@ h1.headline>span:last-child{margin-right:0}
 @media (max-width:900px){.v-head .v-art{display:none}}
 @media (min-width:901px){.v-head h1,.v-head .en,.v-head .sum{max-width:62%}.v-head .fx{max-width:62%}}
 .v-head .v-art{width:min(400px,34vw);right:clamp(0px,2vw,24px)}
-.course .art .cat{position:absolute;left:14px;top:14px;z-index:2;border-radius:9999px;padding:4px 12px;font-size:11px}
+.course .art .cat{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(0,0,0,.34);position:absolute;left:14px;top:14px;z-index:2;border-radius:9999px;padding:4px 12px;font-size:11px}
 .course .art .big{position:absolute;right:16px;top:10px;z-index:2;font:800 2.6rem/1 'Baloo 2';color:rgba(255,255,255,.9)}
 .course .art .fx{position:absolute;left:14px;right:14px;bottom:12px;z-index:2;font:400 1.15rem/1.2 'Instrument Serif',serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 12px rgba(0,0,0,.25)}
 .course .body{padding:1.25rem 1.25rem 1.4rem;display:flex;flex-direction:column;flex:1}
@@ -235,6 +235,8 @@ footer{background:#000;color:#a7a7ad;padding:3.5rem 1.5rem;border-top:1px solid 
 
 /* COURSE VIEWER */
 #viewer{display:none;min-height:100vh;background:#fff;color:var(--ink)}
+a.course{content-visibility:auto;contain-intrinsic-size:auto 430px}
+#inicio.off .bg{animation-play-state:paused}
 body.viewing #landing{display:none}
 body.viewing #viewer{display:block}
 body.viewing #flier,body.viewing #plot{display:none}
@@ -379,7 +381,7 @@ body.viewing #flier,body.viewing #plot{display:none}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .reveal{opacity:1;transform:none;filter:none}
+  .reveal{opacity:1;transform:none}
   #flier,#plot{display:none}
 }
 </style>
@@ -412,7 +414,8 @@ body.viewing #flier,body.viewing #plot{display:none}
 <svg id="plot" aria-hidden="true">
   <path id="axis" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1"/>
   <path id="ticks" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1"/>
-  <path id="curve" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgba(255,255,255,.6))"/>
+  <path id="curveGlow" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="9" stroke-linecap="round"/>
+  <path id="curve" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
 </svg>
 
 <div id="landing">
@@ -455,8 +458,11 @@ body.viewing #flier,body.viewing #plot{display:none}
 <div class="stage" id="stage">
 <div class="layers">
   <div class="cbg"></div>
-  <div class="doodle back" id="doodleBack"></div>
-  <div class="doodle front" id="doodleFront"></div>
+  <div class="sticky">
+    <div class="doodle back" id="doodleBack"></div>
+    <div class="doodle front" id="doodleFront"></div>
+    <canvas id="catbg"></canvas>
+  </div>
 </div>
 <section id="como">
   <img class="seam" src="assets/cloud-seam.webp" alt="">
@@ -489,7 +495,6 @@ body.viewing #flier,body.viewing #plot{display:none}
 </section>
 
 <section class="dark sec" id="cursos">
-  <canvas id="catbg"></canvas>
   <div class="wrap">
     <div class="sec-head reveal">
       <div>

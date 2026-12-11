@@ -35,17 +35,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* nav ink */
   const nav = $('#nav'), light = $('#lightStart');
+  let LAY = null;  // posiciones de las secciones, medidas una vez (no en cada fotograma)
   const navInk = () => {
     if (viewing()) return nav.classList.add('onlight');
-    const r = light.getBoundingClientRect();
-    nav.classList.toggle('onlight', r.top <= 60 && r.bottom > 60);
+    if (!LAY) return;
+    const y = scrollY;
+    nav.classList.toggle('onlight', LAY.lightTop - y <= 60 && LAY.lightBottom - y > 60);
   };
 
   /* headline letter exit */
   const head = $('#headline'); const letters = [];
   [...head.children].forEach(w => { const t = w.textContent; w.textContent = ''; for (const ch of t) { const s = document.createElement('span'); s.textContent = ch; s.style.display = 'inline-block'; w.appendChild(s); letters.push(s); } });
+  let headDone = false;
   const headExit = y => {
     if (reduce) return;
+    if (y > innerHeight * .4) { if (headDone) return; headDone = true; } else headDone = false;
     const p = Math.min(1, Math.max(0, y / (innerHeight * .32))), n = letters.length, lead = .5, travel = innerWidth * 1.05;
     letters.forEach((l, i) => {
       const q = Math.min(1, Math.max(0, (p - lead * (i / (n - 1))) / (1 - lead)));
@@ -104,13 +108,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* π riding y = sin x across hero + meadow */
   const flier = $('#flier'), sym = flier.querySelector('.sym'), coord = $('#coord'), plot = $('#plot');
-  const curve = $('#curve'), axis = $('#axis'), ticks = $('#ticks'), como = $('#como');
+  const curveGlow = $('#curveGlow'), curve = $('#curve'), axis = $('#axis'), ticks = $('#ticks'), como = $('#como');
   const XMAX = 4 * Math.PI;
   let flyHidden = false;
   const P = t => { const W = innerWidth, H = innerHeight, base = H * (.66 - .16 * t), amp = H * .13; const xm = t * XMAX; return [W * (-.04 + 1.08 * t), base - amp * Math.sin(xm), base, xm]; };
   const fly = now => {
     if (viewing() || reduce) return;
-    const y = scrollY, end = como.getBoundingClientRect().bottom + scrollY - innerHeight;
+    if (!LAY) return;
+    const y = scrollY, end = LAY.comoBottom - innerHeight;
     if (y > end + innerHeight) { if (!flyHidden) { flier.style.opacity = 0; plot.style.opacity = 0; flyHidden = true; } return; }
     flyHidden = false;
     const t = Math.min(1, Math.max(0, (y + innerHeight * .12) / (end + innerHeight * .12)));
@@ -128,7 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
     a = `M${ax0.toFixed(1)} ${b0.toFixed(1)}L${ax1.toFixed(1)} ${b1.toFixed(1)}`;
     const step = Math.PI / 2 / XMAX;
     for (let k = Math.ceil(t0 / step) * step; k <= t; k += step) { const [tx, , tb] = P(k); tk += `M${tx.toFixed(1)} ${(tb - 5).toFixed(1)}L${tx.toFixed(1)} ${(tb + 5).toFixed(1)}`; }
-    curve.setAttribute('d', d); axis.setAttribute('d', a); ticks.setAttribute('d', tk);
+    curve.setAttribute('d', d); curveGlow.setAttribute('d', d); axis.setAttribute('d', a); ticks.setAttribute('d', tk);
   };
 
   const heroVisible = () => hero.getBoundingClientRect().bottom > 0;
@@ -139,13 +144,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const meadow = $('#como .bg');
   const fadeMeadow = () => {
-    const y = scrollY, r = como.getBoundingClientRect();
-    const eb = $('#cursos .eyebrow').getBoundingClientRect().top + y;
+    if (!LAY) return;
+    const y = scrollY;
     // full until the meadow is 40% scrolled past; gone once "Catálogo · f(x) = gratis" reaches the top fifth
-    const s0 = r.top + y + r.height * .4, s1 = eb - innerHeight * .2;
+    const s0 = LAY.comoTop + LAY.comoH * .4, s1 = LAY.eyebrow - innerHeight * .2;
     const p = Math.min(1, Math.max(0, (y - s0) / Math.max(1, s1 - s0)));
     meadow.style.opacity = String(1 - p * p * (3 - 2 * p));
   };
+  const measureLayout = () => {
+    if (viewing() || !$('#landing').offsetHeight) return;
+    const y = scrollY, r = como.getBoundingClientRect(), lr = light.getBoundingClientRect();
+    LAY = { comoTop: r.top + y, comoH: r.height, comoBottom: r.bottom + y, lightTop: lr.top + y, lightBottom: lr.bottom + y, eyebrow: $('#cursos .eyebrow').getBoundingClientRect().top + y };
+    navInk(); fadeMeadow();
+  };
+  new ResizeObserver(measureLayout).observe($('#landing'));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureLayout);
+  addEventListener('load', measureLayout);
+  addEventListener('resize', measureLayout, { passive: true });
+  // pause the hero sky animation when the hero is off screen
+  new IntersectionObserver(es => hero.classList.toggle('off', !es[0].isIntersecting)).observe(hero);
   let raf = null;
   const onScroll = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = null; navInk(); headExit(scrollY); fadeMeadow(); }); };
   addEventListener('scroll', onScroll, { passive: true });
@@ -189,9 +206,9 @@ document.addEventListener('DOMContentLoaded', () => {
   /* catalog backdrop: slow glowing function plots */
   const cb = $('#catbg'), cbx = cb.getContext('2d'), csec = $('#cursos');
   let cbOn = false, cbW = 0, cbH = 0, cdpr = 1;
-  const sizeCb = () => { cdpr = Math.min(2, devicePixelRatio || 1); cbW = csec.clientWidth; cbH = csec.clientHeight; cb.width = cbW * cdpr; cb.height = cbH * cdpr; };
+  const sizeCb = () => { cdpr = Math.min(1.5, devicePixelRatio || 1); cbW = innerWidth; cbH = innerHeight; cb.width = cbW * cdpr; cb.height = cbH * cdpr; };
   new IntersectionObserver(es => { cbOn = es[0].isIntersecting; if (cbOn) { sizeCb(); cbWake(); } }).observe(csec);
-  addEventListener('resize', () => cbOn && sizeCb());
+  addEventListener('resize', () => { if (cbOn) sizeCb(); });
   const CURVES = [
     { c: '59,134,200', y: .12, a: 70, f: (x, t) => Math.sin(x * .9 + t) },
     { c: '122,92,196', y: .3, a: 90, f: (x, t) => Math.sin(x * .5 + t * .7) * Math.cos(x * .23 - t * .4) },
@@ -405,6 +422,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   addEventListener('load', () => renderMath(document));
   addEventListener('hashchange', route);
+  measureLayout();
   route(); navInk(); fadeMeadow();
 });
 
